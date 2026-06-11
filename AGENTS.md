@@ -9,7 +9,8 @@ La dashboard deve aiutare a confrontare le squadre prima e durante la competizio
 - calendario del torneo, con fase a gironi, fasi a eliminazione e stato delle partite;
 - squadre divise per gruppo;
 - statistiche di squadra: tiri totali, tiri in porta, gol totali, corner, falli, ammonizioni, percentuali di vittoria, pareggio e sconfitta;
-- caratteristiche offensive e disciplinari dei giocatori: marcatori principali, falli, ammonizioni, tiri in porta, calci piazzati e calci d'angolo;
+- rose giocatori reali, con fonte tracciabile, numeri, ruoli, club, presenze e gol in nazionale;
+- caratteristiche offensive e disciplinari dei giocatori solo quando disponibili da feed evento reale: marcatori nel torneo, falli, ammonizioni, tiri in porta, calci piazzati e calci d'angolo;
 - mercati di scommessa derivati: esito 1X2, over/under gol, over/under tiri e over/under calci d'angolo;
 - previsione sintetica per ogni partita basata su attacco, difesa, volume di tiro, disciplina e forma recente.
 
@@ -22,7 +23,7 @@ L'ambiente di lavoro indica il 10 giugno 2026. Il Mondiale 2026 inizia l'11 giug
 - Framework unico: Next.js con App Router.
 - Linguaggio: TypeScript.
 - Styling: CSS globale, senza dipendenze UI pesanti.
-- Dati iniziali: dataset locale in `data/world-cup.ts`.
+- Dati iniziali: dataset locale in `data/world-cup.ts` e rose reali importate in `data/real-squads.ts`.
 - Evoluzione prevista: sostituire o integrare il dataset locale con API sportive per risultati live, eventi partita e statistiche giocatore.
 
 ## Fonti iniziali
@@ -30,12 +31,14 @@ L'ambiente di lavoro indica il 10 giugno 2026. Il Mondiale 2026 inizia l'11 giug
 - FIFA torneo: https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026
 - FIFA calendario: https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/match-schedule
 - Controllo secondario formato, date e gruppi: https://en.wikipedia.org/wiki/2026_FIFA_World_Cup
+- Rose giocatori: https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads
 - Pagine gruppo usate come controllo incrociato: Group A, Group F, Group I, Group K, Group L su Wikipedia.
 
 ## Regole di prodotto
 
 - Non presentare mai una previsione come certezza.
 - Mostrare sempre se una metrica e stimata, storica o live.
+- Non generare o mostrare nomi giocatore inventati. Se una rosa ufficiale non e disponibile, mostrare `N/D` o una nota fonte mancante.
 - Le scommesse sono insight analitici, non consulenza finanziaria.
 - Separare statistiche di squadra, statistiche giocatore e mercati di betting.
 - Consentire filtri per gruppo, squadra e tipo di mercato.

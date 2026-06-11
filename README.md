@@ -21,7 +21,13 @@ La build e stata verificata con Next.js 16.2.9.
 
 ## Stato dati
 
-Il 10 giugno 2026 il torneo non ha ancora statistiche live: la partita inaugurale e l'11 giugno 2026. Il dataset locale contiene gironi, calendario fase a gironi e baseline pre-torneo per alimentare la dashboard. Le metriche live di tiri, gol, corner, falli, ammonizioni e giocatori vanno collegate a un provider sportivo appena disponibili.
+Le rose giocatori vengono importate da Wikipedia, pagina `2026 FIFA World Cup squads`, con nomi, numeri, ruoli, club, presenze e gol in nazionale.
+
+```bash
+npm run update:squads
+```
+
+Tiri, tiri in porta, falli, ammonizioni e corner dei singoli giocatori sono statistiche evento partita: non vengono inventate e restano `N/D` finche non viene collegato un provider live autorizzato.
 
 ## GitHub
 

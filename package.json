@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "lint": "next lint"
+    "lint": "next lint",
+    "update:squads": "node scripts/update-real-squads.mjs"
   },
   "dependencies": {
     "next": "16.2.9",

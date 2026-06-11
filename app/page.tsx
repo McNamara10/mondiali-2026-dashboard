@@ -2,33 +2,36 @@
 
 import { useMemo, useState } from "react";
 import { groups, matches, teams, tournamentFacts, type Team } from "../data/world-cup";
+import { realSquadsSource } from "../data/real-squads";
 import { formatDate, getPrediction } from "../lib/predictions";
 
-type MetricKey = "goals" | "shots" | "shotsOnTarget" | "fouls" | "yellowCards" | "corners";
+type MetricKey = "nationalGoals" | "caps" | "tournamentGoals" | "shots" | "shotsOnTarget" | "fouls" | "yellowCards";
 
 const metricLabels: Record<MetricKey, string> = {
-  goals: "Gol",
+  nationalGoals: "Gol naz.",
+  caps: "Presenze",
+  tournamentGoals: "Gol torneo",
   shots: "Tiri",
   shotsOnTarget: "Tiri in porta",
   fouls: "Falli",
-  yellowCards: "Ammonizioni",
-  corners: "Corner"
+  yellowCards: "Ammonizioni"
 };
 
 const metricMax: Record<MetricKey, number> = {
-  goals: 3.2,
-  shots: 16,
-  shotsOnTarget: 7.6,
-  fouls: 7.2,
-  yellowCards: 2.2,
-  corners: 8.2
+  nationalGoals: 60,
+  caps: 120,
+  tournamentGoals: 6,
+  shots: 10,
+  shotsOnTarget: 6,
+  fouls: 6,
+  yellowCards: 3
 };
 
 const groupOptions = ["Tutti", ...groups];
 
 export default function Dashboard() {
   const [group, setGroup] = useState("Tutti");
-  const [metric, setMetric] = useState<MetricKey>("goals");
+  const [metric, setMetric] = useState<MetricKey>("nationalGoals");
   const [market, setMarket] = useState<"1X2" | "Gol" | "Tiri" | "Corner">("1X2");
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0].id);
 
@@ -62,7 +65,7 @@ export default function Dashboard() {
             group: team.group
           }))
         )
-        .sort((a, b) => b[metric] - a[metric])
+        .sort((a, b) => metricValue(b, metric) - metricValue(a, metric))
         .slice(0, 9),
     [metric, selectedTeams]
   );
@@ -71,11 +74,11 @@ export default function Dashboard() {
   const averageShots = average(selectedTeams.map((team) => team.stats.shots));
   const averageCorners = average(selectedTeams.map((team) => team.stats.corners));
   const averageCards = average(selectedTeams.map((team) => team.stats.yellowCards));
-  const rosterGoals = sum(selectedTeam.players.map((player) => player.goals));
-  const rosterShots = sum(selectedTeam.players.map((player) => player.shots));
-  const rosterCards = sum(selectedTeam.players.map((player) => player.yellowCards));
+  const rosterGoals = sum(selectedTeam.players.map((player) => player.nationalGoals));
+  const rosterCaps = sum(selectedTeam.players.map((player) => player.caps));
+  const availableEventStats = selectedTeam.players.some((player) => player.shots !== null || player.yellowCards !== null);
   const keyPlayers = [...selectedTeam.players]
-    .sort((a, b) => b.goals + b.shotsOnTarget + b.setPieces - (a.goals + a.shotsOnTarget + a.setPieces))
+    .sort((a, b) => b.nationalGoals + b.caps * 0.08 - (a.nationalGoals + a.caps * 0.08))
     .slice(0, 4);
 
   return (
@@ -98,7 +101,7 @@ export default function Dashboard() {
                 {keyPlayers.slice(0, 3).map((player) => (
                   <span key={`${selectedTeam.id}-hero-${player.number}`}>
                     <b>{player.name}</b>
-                    {player.position} - {player.goals.toFixed(1)} gol
+                    {player.position} - {player.nationalGoals} gol naz.
                   </span>
                 ))}
               </div>
@@ -223,13 +226,13 @@ export default function Dashboard() {
         </div>
 
         <div className="panel">
-          <PanelHeader icon="PLY" title="Statistiche giocatori" subtitle="Ranking su gol, tiri, ammonizioni, falli e corner" />
+          <PanelHeader icon="PLY" title="Statistiche giocatori" subtitle="Rose reali, presenze e gol nazionali; eventi partita N/D finche non arriva un feed live" />
           <div className="keyPlayers">
             {keyPlayers.map((player) => (
               <article key={`${selectedTeam.id}-key-${player.number}`}>
                 <span>{player.position} #{player.number}</span>
                 <strong>{player.name}</strong>
-                <small>{player.goals.toFixed(1)} gol - {player.shots.toFixed(1)} tiri</small>
+                <small>{player.club} - {player.caps} presenze - {player.nationalGoals} gol</small>
               </article>
             ))}
           </div>
@@ -253,9 +256,9 @@ export default function Dashboard() {
                   <span>{player.team} - {player.role}</span>
                 </div>
                 <div className="barWrap">
-                  <div className="bar" style={{ width: `${Math.min(100, (player[metric] / metricMax[metric]) * 100)}%` }} />
+                  <div className="bar" style={{ width: `${Math.min(100, (metricValue(player, metric) / metricMax[metric]) * 100)}%` }} />
                 </div>
-                <b>{player[metric].toFixed(1)}</b>
+                <b>{formatPlayerValue(player[metric])}</b>
               </div>
             ))}
           </div>
@@ -269,9 +272,9 @@ export default function Dashboard() {
           />
           <div className="rosterSummary" aria-label="Totali rosa">
             <SmallStat label="Giocatori" value={selectedTeam.players.length.toString()} />
-            <SmallStat label="Gol" value={rosterGoals.toFixed(1)} />
-            <SmallStat label="Tiri" value={rosterShots.toFixed(1)} />
-            <SmallStat label="Gialli" value={rosterCards.toFixed(1)} />
+            <SmallStat label="Presenze" value={rosterCaps.toString()} />
+            <SmallStat label="Gol naz." value={rosterGoals.toString()} />
+            <SmallStat label="Eventi live" value={availableEventStats ? "OK" : "N/D"} />
           </div>
           <div className="playerTableWrap">
             <table className="playerTable">
@@ -281,12 +284,14 @@ export default function Dashboard() {
                   <th>Giocatore</th>
                   <th>Pos</th>
                   <th>Ruolo</th>
-                  <th>Gol</th>
+                  <th>Club</th>
+                  <th>Presenze</th>
+                  <th>Gol naz.</th>
+                  <th>Gol torneo</th>
                   <th>Tiri</th>
                   <th>In porta</th>
                   <th>Gialli</th>
                   <th>Falli</th>
-                  <th>Corner</th>
                 </tr>
               </thead>
               <tbody>
@@ -298,12 +303,14 @@ export default function Dashboard() {
                     </td>
                     <td>{player.position}</td>
                     <td>{player.role}</td>
-                    <td>{player.goals.toFixed(1)}</td>
-                    <td>{player.shots.toFixed(1)}</td>
-                    <td>{player.shotsOnTarget.toFixed(1)}</td>
-                    <td>{player.yellowCards.toFixed(1)}</td>
-                    <td>{player.fouls.toFixed(1)}</td>
-                    <td>{player.corners.toFixed(1)}</td>
+                    <td>{player.club}</td>
+                    <td>{player.caps}</td>
+                    <td>{player.nationalGoals}</td>
+                    <td>{formatPlayerValue(player.tournamentGoals)}</td>
+                    <td>{formatPlayerValue(player.shots)}</td>
+                    <td>{formatPlayerValue(player.shotsOnTarget)}</td>
+                    <td>{formatPlayerValue(player.yellowCards)}</td>
+                    <td>{formatPlayerValue(player.fouls)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -348,8 +355,18 @@ export default function Dashboard() {
       </section>
 
       <section className="sourceBand">
-        <strong>Stato dati:</strong> {tournamentFacts.sourceStatus} La previsione scommesse e un output
-        analitico, non una garanzia di risultato o consulenza finanziaria.
+        <strong>Stato dati:</strong> {tournamentFacts.sourceStatus} Rose giocatori da{" "}
+        <a href={realSquadsSource.url}>{realSquadsSource.name}</a>, aggiornate il{" "}
+        {new Intl.DateTimeFormat("it-IT", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(new Date(realSquadsSource.fetchedAt))}
+        . Tiri, falli, ammonizioni e corner dei singoli giocatori restano <strong>N/D</strong> finche
+        non viene collegato un feed eventi live. La previsione scommesse e un output analitico,
+        non una garanzia di risultato o consulenza finanziaria.
       </section>
     </main>
   );
@@ -439,6 +456,20 @@ function average(values: number[]) {
 
 function sum(values: number[]) {
   return values.reduce((total, value) => total + value, 0);
+}
+
+function metricValue(player: { [key: string]: number | string | null }, metric: MetricKey) {
+  const value = player[metric];
+
+  return typeof value === "number" ? value : 0;
+}
+
+function formatPlayerValue(value: number | null | undefined) {
+  if (value == null) {
+    return "N/D";
+  }
+
+  return Number.isInteger(value) ? value.toString() : value.toFixed(1);
 }
 
 function marketCopy(market: "1X2" | "Gol" | "Tiri" | "Corner", prediction: ReturnType<typeof getPrediction>) {
