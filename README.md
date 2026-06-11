@@ -31,4 +31,4 @@ Tiri, tiri in porta, falli, ammonizioni e corner dei singoli giocatori sono stat
 
 ## GitHub
 
-Il repository Git locale e stato inizializzato. Per pubblicarlo serve un repository GitHub remoto o GitHub CLI (`gh`) installata e autenticata.
+Repository: https://github.com/McNamara10/mondiali-2026-dashboard
