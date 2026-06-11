@@ -152,6 +152,7 @@ h1 {
 .controls {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 18px;
   padding: 22px 0 14px;
 }
@@ -195,6 +196,20 @@ h1 {
 
 .compact {
   justify-content: flex-end;
+}
+
+.teamSelectBlock {
+  min-width: 220px;
+}
+
+.teamSelectBlock select {
+  min-height: 36px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  padding: 0 12px;
 }
 
 .kpis {
@@ -254,6 +269,10 @@ h1 {
 
 .wide {
   grid-column: span 1;
+}
+
+.fullSpan {
+  grid-column: 1 / -1;
 }
 
 .panelHeader {
@@ -491,6 +510,68 @@ h1 {
   font-size: 0.83rem;
 }
 
+.rosterSummary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rosterSummary span {
+  padding: 10px;
+  border-radius: 8px;
+  background: #eef4f0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.rosterSummary b {
+  display: block;
+  margin-top: 4px;
+  color: var(--blue);
+  font-size: 1.25rem;
+}
+
+.playerTableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.playerTable {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.playerTable th,
+.playerTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.playerTable th {
+  background: #eef4f0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.playerTable td {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.playerTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 .sourceBand {
   margin-bottom: 28px;
   padding: 16px;
@@ -529,7 +610,8 @@ h1 {
 
   .factGrid,
   .kpis,
-  .groupBoard {
+  .groupBoard,
+  .rosterSummary {
     grid-template-columns: 1fr;
   }
 

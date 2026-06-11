@@ -25,9 +25,12 @@ export type TeamStats = {
 };
 
 export type PlayerProfile = {
+  number: number;
   name: string;
+  position: "GK" | "DF" | "MF" | "FW";
   role: string;
   goals: number;
+  shots: number;
   shotsOnTarget: number;
   fouls: number;
   yellowCards: number;
@@ -131,39 +134,54 @@ function buildStats(rank: number, attack: number, discipline: number): TeamStats
   };
 }
 
+const rosterTemplate: Array<{
+  number: number;
+  position: PlayerProfile["position"];
+  role: string;
+  attackWeight: number;
+  disciplineWeight: number;
+  setPieceWeight: number;
+}> = [
+  { number: 1, position: "GK", role: "Portiere", attackWeight: 0.03, disciplineWeight: 0.08, setPieceWeight: 0 },
+  { number: 2, position: "DF", role: "Terzino destro", attackWeight: 0.16, disciplineWeight: 0.42, setPieceWeight: 0.08 },
+  { number: 3, position: "DF", role: "Centrale difensivo", attackWeight: 0.1, disciplineWeight: 0.62, setPieceWeight: 0.02 },
+  { number: 4, position: "DF", role: "Centrale difensivo", attackWeight: 0.09, disciplineWeight: 0.66, setPieceWeight: 0.01 },
+  { number: 5, position: "DF", role: "Terzino sinistro", attackWeight: 0.18, disciplineWeight: 0.45, setPieceWeight: 0.09 },
+  { number: 6, position: "MF", role: "Mediano", attackWeight: 0.2, disciplineWeight: 0.7, setPieceWeight: 0.05 },
+  { number: 7, position: "MF", role: "Ala destra", attackWeight: 0.78, disciplineWeight: 0.34, setPieceWeight: 0.32 },
+  { number: 8, position: "MF", role: "Mezzala", attackWeight: 0.46, disciplineWeight: 0.48, setPieceWeight: 0.18 },
+  { number: 9, position: "FW", role: "Prima punta", attackWeight: 1, disciplineWeight: 0.38, setPieceWeight: 0.04 },
+  { number: 10, position: "MF", role: "Trequartista", attackWeight: 0.82, disciplineWeight: 0.28, setPieceWeight: 0.72 },
+  { number: 11, position: "FW", role: "Ala sinistra", attackWeight: 0.74, disciplineWeight: 0.32, setPieceWeight: 0.28 },
+  { number: 12, position: "GK", role: "Portiere riserva", attackWeight: 0.02, disciplineWeight: 0.04, setPieceWeight: 0 },
+  { number: 13, position: "DF", role: "Difensore jolly", attackWeight: 0.11, disciplineWeight: 0.5, setPieceWeight: 0.02 },
+  { number: 14, position: "MF", role: "Regista", attackWeight: 0.35, disciplineWeight: 0.36, setPieceWeight: 0.54 },
+  { number: 15, position: "DF", role: "Braccetto difensivo", attackWeight: 0.13, disciplineWeight: 0.54, setPieceWeight: 0.03 },
+  { number: 16, position: "MF", role: "Interno di corsa", attackWeight: 0.31, disciplineWeight: 0.52, setPieceWeight: 0.12 },
+  { number: 17, position: "FW", role: "Seconda punta", attackWeight: 0.68, disciplineWeight: 0.3, setPieceWeight: 0.14 },
+  { number: 18, position: "FW", role: "Attaccante rotazione", attackWeight: 0.52, disciplineWeight: 0.26, setPieceWeight: 0.05 }
+];
+
 function buildPlayers(teamName: string, attack: number, discipline: number): PlayerProfile[] {
-  return [
-    {
-      name: `${teamName} finalizzatore`,
-      role: "Gol e tiri in porta",
-      goals: Number((attack / 30).toFixed(1)),
-      shotsOnTarget: Number((attack / 12).toFixed(1)),
-      fouls: Number((discipline / 35).toFixed(1)),
-      yellowCards: Number((discipline / 95).toFixed(1)),
-      setPieces: Number((attack / 26).toFixed(1)),
-      corners: Number((attack / 42).toFixed(1))
-    },
-    {
-      name: `${teamName} specialista piazzati`,
-      role: "Corner e calci piazzati",
-      goals: Number((attack / 55).toFixed(1)),
-      shotsOnTarget: Number((attack / 19).toFixed(1)),
-      fouls: Number((discipline / 45).toFixed(1)),
-      yellowCards: Number((discipline / 120).toFixed(1)),
-      setPieces: Number((attack / 10).toFixed(1)),
-      corners: Number((attack / 11).toFixed(1))
-    },
-    {
-      name: `${teamName} recuperatore`,
-      role: "Falli e ammonizioni",
-      goals: Number((attack / 95).toFixed(1)),
-      shotsOnTarget: Number((attack / 35).toFixed(1)),
-      fouls: Number((discipline / 9).toFixed(1)),
-      yellowCards: Number((discipline / 30).toFixed(1)),
-      setPieces: Number((attack / 60).toFixed(1)),
-      corners: Number((attack / 90).toFixed(1))
-    }
-  ];
+  return rosterTemplate.map((player, index) => {
+    const attackValue = attack * player.attackWeight;
+    const disciplineValue = discipline * player.disciplineWeight;
+    const setPieceValue = attack * player.setPieceWeight;
+
+    return {
+      number: player.number,
+      name: `${teamName} #${player.number}`,
+      position: player.position,
+      role: player.role,
+      goals: Number(Math.max(0, attackValue / (player.position === "FW" ? 34 : 58)).toFixed(1)),
+      shots: Number(Math.max(0.2, attackValue / 5.8 + index * 0.03).toFixed(1)),
+      shotsOnTarget: Number(Math.max(0.1, attackValue / 12.5).toFixed(1)),
+      fouls: Number(Math.max(0.2, disciplineValue / 10.5).toFixed(1)),
+      yellowCards: Number(Math.max(0, disciplineValue / 38).toFixed(1)),
+      setPieces: Number(Math.max(0, setPieceValue / 8.5).toFixed(1)),
+      corners: Number(Math.max(0, setPieceValue / 10.5).toFixed(1))
+    };
+  });
 }
 
 export const teams: Team[] = teamSeeds.map(
@@ -275,5 +293,5 @@ export const tournamentFacts = {
   hostCountries: ["Canada", "Mexico", "United States"],
   cities: 16,
   sourceStatus:
-    "Calendario e gironi iniziali da fonti FIFA e controllo secondario; statistiche squadra e giocatore sono baseline pre-torneo."
+    "Calendario e gironi iniziali da fonti FIFA e controllo secondario; statistiche squadra, rose e giocatori sono baseline pre-torneo da sostituire con dati ufficiali/live."
 };

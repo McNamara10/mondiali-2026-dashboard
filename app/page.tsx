@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 import { groups, matches, teams, tournamentFacts, type Team } from "../data/world-cup";
 import { formatDate, getPrediction } from "../lib/predictions";
 
-type MetricKey = "goals" | "shotsOnTarget" | "fouls" | "yellowCards" | "corners";
+type MetricKey = "goals" | "shots" | "shotsOnTarget" | "fouls" | "yellowCards" | "corners";
 
 const metricLabels: Record<MetricKey, string> = {
   goals: "Gol",
+  shots: "Tiri",
   shotsOnTarget: "Tiri in porta",
   fouls: "Falli",
   yellowCards: "Ammonizioni",
@@ -16,6 +17,7 @@ const metricLabels: Record<MetricKey, string> = {
 
 const metricMax: Record<MetricKey, number> = {
   goals: 3.2,
+  shots: 16,
   shotsOnTarget: 7.6,
   fouls: 7.2,
   yellowCards: 2.2,
@@ -28,6 +30,7 @@ export default function Dashboard() {
   const [group, setGroup] = useState("Tutti");
   const [metric, setMetric] = useState<MetricKey>("goals");
   const [market, setMarket] = useState<"1X2" | "Gol" | "Tiri" | "Corner">("1X2");
+  const [selectedTeamId, setSelectedTeamId] = useState(teams[0].id);
 
   const selectedTeams = useMemo(
     () => (group === "Tutti" ? teams : teams.filter((team) => team.group === group)),
@@ -38,6 +41,8 @@ export default function Dashboard() {
     () => (group === "Tutti" ? matches.slice(0, 16) : matches.filter((match) => match.group === group)),
     [group]
   );
+
+  const selectedTeam = selectedTeams.find((team) => team.id === selectedTeamId) ?? selectedTeams[0] ?? teams[0];
 
   const topTeams = useMemo(
     () =>
@@ -66,6 +71,9 @@ export default function Dashboard() {
   const averageShots = average(selectedTeams.map((team) => team.stats.shots));
   const averageCorners = average(selectedTeams.map((team) => team.stats.corners));
   const averageCards = average(selectedTeams.map((team) => team.stats.yellowCards));
+  const rosterGoals = sum(selectedTeam.players.map((player) => player.goals));
+  const rosterShots = sum(selectedTeam.players.map((player) => player.shots));
+  const rosterCards = sum(selectedTeam.players.map((player) => player.yellowCards));
 
   return (
     <main>
@@ -102,7 +110,13 @@ export default function Dashboard() {
               <button
                 className={group === option ? "active" : ""}
                 key={option}
-                onClick={() => setGroup(option)}
+                onClick={() => {
+                  setGroup(option);
+                  const nextTeam = option === "Tutti" ? teams[0] : teams.find((team) => team.group === option);
+                  if (nextTeam) {
+                    setSelectedTeamId(nextTeam.id);
+                  }
+                }}
                 type="button"
               >
                 {option}
@@ -124,6 +138,20 @@ export default function Dashboard() {
               </button>
             ))}
           </div>
+        </div>
+        <div className="controlBlock teamSelectBlock">
+          <label className="controlLabel" htmlFor="team-select">Squadra</label>
+          <select
+            id="team-select"
+            value={selectedTeam.id}
+            onChange={(event) => setSelectedTeamId(event.target.value)}
+          >
+            {selectedTeams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name}
+              </option>
+            ))}
+          </select>
         </div>
       </section>
 
@@ -184,7 +212,7 @@ export default function Dashboard() {
         </div>
 
         <div className="panel">
-          <PanelHeader icon="DIS" title="Profili giocatore" subtitle="Ruoli segnaposto da sostituire con dati live" />
+          <PanelHeader icon="PLY" title="Statistiche giocatori" subtitle="Ranking su gol, tiri, ammonizioni, falli e corner" />
           <div className="metricButtons" role="group" aria-label="Metrica giocatore">
             {(Object.keys(metricLabels) as MetricKey[]).map((key) => (
               <button
@@ -210,6 +238,56 @@ export default function Dashboard() {
                 <b>{player[metric].toFixed(1)}</b>
               </div>
             ))}
+          </div>
+        </div>
+
+        <div className="panel wide fullSpan">
+          <PanelHeader
+            icon="ROS"
+            title={`Rosa e statistiche - ${selectedTeam.name}`}
+            subtitle={`Gruppo ${selectedTeam.group} - ${selectedTeam.formation} - dati baseline giocatore`}
+          />
+          <div className="rosterSummary" aria-label="Totali rosa">
+            <SmallStat label="Giocatori" value={selectedTeam.players.length.toString()} />
+            <SmallStat label="Gol" value={rosterGoals.toFixed(1)} />
+            <SmallStat label="Tiri" value={rosterShots.toFixed(1)} />
+            <SmallStat label="Gialli" value={rosterCards.toFixed(1)} />
+          </div>
+          <div className="playerTableWrap">
+            <table className="playerTable">
+              <thead>
+                <tr>
+                  <th>N</th>
+                  <th>Giocatore</th>
+                  <th>Pos</th>
+                  <th>Ruolo</th>
+                  <th>Gol</th>
+                  <th>Tiri</th>
+                  <th>In porta</th>
+                  <th>Gialli</th>
+                  <th>Falli</th>
+                  <th>Corner</th>
+                </tr>
+              </thead>
+              <tbody>
+                {selectedTeam.players.map((player) => (
+                  <tr key={`${selectedTeam.id}-${player.number}`}>
+                    <td>{player.number}</td>
+                    <td>
+                      <strong>{player.name}</strong>
+                    </td>
+                    <td>{player.position}</td>
+                    <td>{player.role}</td>
+                    <td>{player.goals.toFixed(1)}</td>
+                    <td>{player.shots.toFixed(1)}</td>
+                    <td>{player.shotsOnTarget.toFixed(1)}</td>
+                    <td>{player.yellowCards.toFixed(1)}</td>
+                    <td>{player.fouls.toFixed(1)}</td>
+                    <td>{player.corners.toFixed(1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -337,6 +415,10 @@ function average(values: number[]) {
     return 0;
   }
   return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function sum(values: number[]) {
+  return values.reduce((total, value) => total + value, 0);
 }
 
 function marketCopy(market: "1X2" | "Gol" | "Tiri" | "Corner", prediction: ReturnType<typeof getPrediction>) {
