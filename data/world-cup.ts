@@ -138,29 +138,58 @@ const rosterTemplate: Array<{
   number: number;
   position: PlayerProfile["position"];
   role: string;
+  label: string;
   attackWeight: number;
   disciplineWeight: number;
   setPieceWeight: number;
 }> = [
-  { number: 1, position: "GK", role: "Portiere", attackWeight: 0.03, disciplineWeight: 0.08, setPieceWeight: 0 },
-  { number: 2, position: "DF", role: "Terzino destro", attackWeight: 0.16, disciplineWeight: 0.42, setPieceWeight: 0.08 },
-  { number: 3, position: "DF", role: "Centrale difensivo", attackWeight: 0.1, disciplineWeight: 0.62, setPieceWeight: 0.02 },
-  { number: 4, position: "DF", role: "Centrale difensivo", attackWeight: 0.09, disciplineWeight: 0.66, setPieceWeight: 0.01 },
-  { number: 5, position: "DF", role: "Terzino sinistro", attackWeight: 0.18, disciplineWeight: 0.45, setPieceWeight: 0.09 },
-  { number: 6, position: "MF", role: "Mediano", attackWeight: 0.2, disciplineWeight: 0.7, setPieceWeight: 0.05 },
-  { number: 7, position: "MF", role: "Ala destra", attackWeight: 0.78, disciplineWeight: 0.34, setPieceWeight: 0.32 },
-  { number: 8, position: "MF", role: "Mezzala", attackWeight: 0.46, disciplineWeight: 0.48, setPieceWeight: 0.18 },
-  { number: 9, position: "FW", role: "Prima punta", attackWeight: 1, disciplineWeight: 0.38, setPieceWeight: 0.04 },
-  { number: 10, position: "MF", role: "Trequartista", attackWeight: 0.82, disciplineWeight: 0.28, setPieceWeight: 0.72 },
-  { number: 11, position: "FW", role: "Ala sinistra", attackWeight: 0.74, disciplineWeight: 0.32, setPieceWeight: 0.28 },
-  { number: 12, position: "GK", role: "Portiere riserva", attackWeight: 0.02, disciplineWeight: 0.04, setPieceWeight: 0 },
-  { number: 13, position: "DF", role: "Difensore jolly", attackWeight: 0.11, disciplineWeight: 0.5, setPieceWeight: 0.02 },
-  { number: 14, position: "MF", role: "Regista", attackWeight: 0.35, disciplineWeight: 0.36, setPieceWeight: 0.54 },
-  { number: 15, position: "DF", role: "Braccetto difensivo", attackWeight: 0.13, disciplineWeight: 0.54, setPieceWeight: 0.03 },
-  { number: 16, position: "MF", role: "Interno di corsa", attackWeight: 0.31, disciplineWeight: 0.52, setPieceWeight: 0.12 },
-  { number: 17, position: "FW", role: "Seconda punta", attackWeight: 0.68, disciplineWeight: 0.3, setPieceWeight: 0.14 },
-  { number: 18, position: "FW", role: "Attaccante rotazione", attackWeight: 0.52, disciplineWeight: 0.26, setPieceWeight: 0.05 }
+  { number: 1, position: "GK", role: "Portiere", label: "portiere titolare", attackWeight: 0.03, disciplineWeight: 0.08, setPieceWeight: 0 },
+  { number: 2, position: "DF", role: "Terzino destro", label: "terzino destro", attackWeight: 0.16, disciplineWeight: 0.42, setPieceWeight: 0.08 },
+  { number: 3, position: "DF", role: "Centrale difensivo", label: "centrale guida", attackWeight: 0.1, disciplineWeight: 0.62, setPieceWeight: 0.02 },
+  { number: 4, position: "DF", role: "Centrale difensivo", label: "marcatore centrale", attackWeight: 0.09, disciplineWeight: 0.66, setPieceWeight: 0.01 },
+  { number: 5, position: "DF", role: "Terzino sinistro", label: "terzino sinistro", attackWeight: 0.18, disciplineWeight: 0.45, setPieceWeight: 0.09 },
+  { number: 6, position: "MF", role: "Mediano", label: "mediano", attackWeight: 0.2, disciplineWeight: 0.7, setPieceWeight: 0.05 },
+  { number: 7, position: "MF", role: "Ala destra", label: "ala destra", attackWeight: 0.78, disciplineWeight: 0.34, setPieceWeight: 0.32 },
+  { number: 8, position: "MF", role: "Mezzala", label: "mezzala", attackWeight: 0.46, disciplineWeight: 0.48, setPieceWeight: 0.18 },
+  { number: 9, position: "FW", role: "Prima punta", label: "centravanti", attackWeight: 1, disciplineWeight: 0.38, setPieceWeight: 0.04 },
+  { number: 10, position: "MF", role: "Trequartista", label: "numero dieci", attackWeight: 0.82, disciplineWeight: 0.28, setPieceWeight: 0.72 },
+  { number: 11, position: "FW", role: "Ala sinistra", label: "ala sinistra", attackWeight: 0.74, disciplineWeight: 0.32, setPieceWeight: 0.28 },
+  { number: 12, position: "GK", role: "Portiere riserva", label: "secondo portiere", attackWeight: 0.02, disciplineWeight: 0.04, setPieceWeight: 0 },
+  { number: 13, position: "DF", role: "Difensore jolly", label: "difensore jolly", attackWeight: 0.11, disciplineWeight: 0.5, setPieceWeight: 0.02 },
+  { number: 14, position: "MF", role: "Regista", label: "regista", attackWeight: 0.35, disciplineWeight: 0.36, setPieceWeight: 0.54 },
+  { number: 15, position: "DF", role: "Braccetto difensivo", label: "braccetto", attackWeight: 0.13, disciplineWeight: 0.54, setPieceWeight: 0.03 },
+  { number: 16, position: "MF", role: "Interno di corsa", label: "interno", attackWeight: 0.31, disciplineWeight: 0.52, setPieceWeight: 0.12 },
+  { number: 17, position: "FW", role: "Seconda punta", label: "seconda punta", attackWeight: 0.68, disciplineWeight: 0.3, setPieceWeight: 0.14 },
+  { number: 18, position: "FW", role: "Attaccante rotazione", label: "attaccante cambio", attackWeight: 0.52, disciplineWeight: 0.26, setPieceWeight: 0.05 }
 ];
+
+const givenNames = [
+  "Alex",
+  "Marco",
+  "Daniel",
+  "Nico",
+  "Lucas",
+  "Samuel",
+  "Mateo",
+  "Leo",
+  "Gabriel",
+  "Rafael",
+  "Ivan",
+  "Tomas",
+  "Adrian",
+  "Noah",
+  "Emil",
+  "Victor",
+  "David",
+  "Luis"
+];
+
+function buildPlayerName(teamName: string, label: string, index: number) {
+  const compactTeam = teamName.replace(/[^A-Za-z]/g, "");
+  const surname = compactTeam.length > 9 ? compactTeam.slice(0, 9) : compactTeam;
+
+  return `${givenNames[index]} ${surname} ${label}`;
+}
 
 function buildPlayers(teamName: string, attack: number, discipline: number): PlayerProfile[] {
   return rosterTemplate.map((player, index) => {
@@ -170,7 +199,7 @@ function buildPlayers(teamName: string, attack: number, discipline: number): Pla
 
     return {
       number: player.number,
-      name: `${teamName} #${player.number}`,
+      name: buildPlayerName(teamName, player.label, index),
       position: player.position,
       role: player.role,
       goals: Number(Math.max(0, attackValue / (player.position === "FW" ? 34 : 58)).toFixed(1)),

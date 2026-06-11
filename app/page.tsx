@@ -74,6 +74,9 @@ export default function Dashboard() {
   const rosterGoals = sum(selectedTeam.players.map((player) => player.goals));
   const rosterShots = sum(selectedTeam.players.map((player) => player.shots));
   const rosterCards = sum(selectedTeam.players.map((player) => player.yellowCards));
+  const keyPlayers = [...selectedTeam.players]
+    .sort((a, b) => b.goals + b.shotsOnTarget + b.setPieces - (a.goals + a.shotsOnTarget + a.setPieces))
+    .slice(0, 4);
 
   return (
     <main>
@@ -91,6 +94,14 @@ export default function Dashboard() {
                 Calendario, squadre, profili statistici e previsioni over/under basate su baseline
                 pre-torneo. Le statistiche live entreranno qui quando le partite saranno giocate.
               </p>
+              <div className="heroPlayers" aria-label="Giocatori chiave squadra selezionata">
+                {keyPlayers.slice(0, 3).map((player) => (
+                  <span key={`${selectedTeam.id}-hero-${player.number}`}>
+                    <b>{player.name}</b>
+                    {player.position} - {player.goals.toFixed(1)} gol
+                  </span>
+                ))}
+              </div>
             </div>
             <div className="factGrid" aria-label="Riepilogo torneo">
               <Fact icon="T" label="Squadre" value={tournamentFacts.teams.toString()} />
@@ -213,6 +224,15 @@ export default function Dashboard() {
 
         <div className="panel">
           <PanelHeader icon="PLY" title="Statistiche giocatori" subtitle="Ranking su gol, tiri, ammonizioni, falli e corner" />
+          <div className="keyPlayers">
+            {keyPlayers.map((player) => (
+              <article key={`${selectedTeam.id}-key-${player.number}`}>
+                <span>{player.position} #{player.number}</span>
+                <strong>{player.name}</strong>
+                <small>{player.goals.toFixed(1)} gol - {player.shots.toFixed(1)} tiri</small>
+              </article>
+            ))}
+          </div>
           <div className="metricButtons" role="group" aria-label="Metrica giocatore">
             {(Object.keys(metricLabels) as MetricKey[]).map((key) => (
               <button
